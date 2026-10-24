@@ -217,12 +217,12 @@ body{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}   /* the page 
   var params = new URLSearchParams(location.search);
   var adCode = (params.get("c") || params.get("utm_content") || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 16);
   var tag = adCode ? " (code " + adCode + ")" : "";
-  // A creator's own hello (Roshan, 24 Oct 2026). The "(code X)" tag must stay on it: without
-  // it the service neither recognises the hello (no welcome, no free day) nor credits the creator.
+  // A creator's own hello (Roshan, 24 Oct 2026), sent WITHOUT the "(code X)" tag: the service
+  // reads the greeting itself as the code (wa_web.CREATOR_HELLOS - keep the opening words the same).
   var creatorHello = {
-    verspektive: "Hi VerspeKtive Tech, I’d love to try StatusHD for my WhatsApp and Instagram Videos!"
+    verspektive: "Hi VerspeKtive Tech, I'd love to try StatusHD for my WhatsApp and Instagram Videos!"
   }[adCode.toLowerCase()];
-  if (creatorHello) hello = creatorHello;
+  if (creatorHello) { hello = creatorHello; tag = ""; }
   document.querySelectorAll("[data-wa]").forEach(function (a) {
     a.href = "https://wa.me/" + n + "?text=" + encodeURIComponent((creatorHello || a.getAttribute("data-msg") || hello) + tag);
   });
