@@ -159,10 +159,11 @@ body{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}   /* the page 
 .rv{opacity:0;transform:translateY(26px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
 .rv.in{opacity:1;transform:none}
 .no-js .rv{opacity:1;transform:none}
+.legal{text-align:center;font-size:12px;margin:0;padding:4px 0 12px}.legal a{color:inherit;opacity:.6}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}html{scroll-behavior:auto}}
 </style>
 </head>
-<body data-whatsapp="919019553799">
+<body data-whatsapp="919019553799" data-gads="AW-18504735486" data-gads-label="6WCDCMylq68dEP613_dE">
 
 <header class="nav" id="nav"><div class="wrap">
   <a class="brand" href="#top"><img src="assets/favicon.svg" alt="" width="30" height="30"><span>Status<b>HD</b></span></a>
@@ -182,6 +183,7 @@ body{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}   /* the page 
   </div>
 </div></section>
 
+<p class="legal"><a href="https://roshanvijay.com/statushd/privacy/">Privacy</a></p>
 
 </main>
 
@@ -241,21 +243,30 @@ body{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}   /* the page 
     try { if (typeof window.gtag === "function") window.gtag("event", name, props); } catch (e) {}
     // A tap that opens WhatsApp is the Pixel's standard "Contact" - what a paid campaign optimises for.
     try { if (typeof window.fbq === "function" && /cta_clicked$/.test(name)) window.fbq("track", "Contact", props); } catch (e) {}
+    // The same tap is the Google Ads conversion "WhatsApp chat tap" (Contact). Beacon, because the
+    // tap leaves the page for WhatsApp straight away.
+    try { if (gadsTo && typeof window.gtag === "function" && /cta_clicked$/.test(name)) window.gtag("event", "conversion", {send_to: gadsTo, transport_type: "beacon"}); } catch (e) {}
     try { document.dispatchEvent(new CustomEvent("statushd:track", {detail: {name: name, props: props}})); } catch (e) {}
   }
   window.statushdTrack = track;
 
   // ---- analytics: OFF until an ID is put on <body> (data-ga4="G-..." and/or data-pixel="123...").
   // Nothing third-party loads without one, so the privacy policy only needs a line once they are set.
+  // Google Ads (data-gads="AW-..." + data-gads-label): the tag reads the ad click id on landing,
+  // and a WhatsApp tap reports one conversion (see track). Set up 31 October 2026.
   var ga4 = (document.body.getAttribute("data-ga4") || "").replace(/[^A-Z0-9-]/gi, "");
+  var gads = (document.body.getAttribute("data-gads") || "").replace(/[^A-Z0-9-]/gi, "");
+  var gadsLabel = (document.body.getAttribute("data-gads-label") || "").replace(/[^A-Za-z0-9_-]/g, "");
+  var gadsTo = gads && gadsLabel ? gads + "/" + gadsLabel : "";
   var pixel = (document.body.getAttribute("data-pixel") || "").replace(/\D/g, "");
   function load(src) { var s = document.createElement("script"); s.async = true; s.src = src; document.head.appendChild(s); }
-  if (ga4) {
+  if (ga4 || gads) {
     window.dataLayer = window.dataLayer || [];
     window.gtag = function () { window.dataLayer.push(arguments); };
     window.gtag("js", new Date());
-    window.gtag("config", ga4);
-    load("https://www.googletagmanager.com/gtag/js?id=" + ga4);
+    if (ga4) window.gtag("config", ga4);
+    if (gads) window.gtag("config", gads);
+    load("https://www.googletagmanager.com/gtag/js?id=" + (ga4 || gads));
   }
   if (pixel) {
     var f = window.fbq = function () { f.callMethod ? f.callMethod.apply(f, arguments) : f.queue.push(arguments); };
